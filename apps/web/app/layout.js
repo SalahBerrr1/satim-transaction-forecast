@@ -19,7 +19,7 @@ const script = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: "
 
 export const metadata = {
   title: {
-    default: "Dashboard | SATIM Forecast",
+    default: "SATIM Forecast",
     template: "%s | SATIM Forecast",
   },
   description: "SATIM transaction volume forecasting, event tracking and alert monitoring.",
