@@ -13,6 +13,7 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useRole } from "@/components/providers/role-provider"
+import { cachedFetchJson } from "@/lib/client-cache"
 import { Badge } from "@/components/ui/badge"
 import {
   Card,
@@ -68,12 +69,8 @@ export function TrustScoreCard() {
 
   React.useEffect(() => {
     const controller = new AbortController()
-    fetch("/api/trust", { cache: "no-store", signal: controller.signal })
-      .then(async (res) => {
-        const body = await res.json().catch(() => ({}))
-        if (!res.ok) {
-          throw new Error(body?.error || `Trust score unavailable (${res.status})`)
-        }
+    cachedFetchJson("/api/trust", { signal: controller.signal })
+      .then((body) => {
         setResult({ loading: false, error: null, data: body })
       })
       .catch((err) => {

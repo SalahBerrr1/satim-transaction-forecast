@@ -59,12 +59,15 @@ services:
       DATABASE_URL: postgres://satim_app:${APP_DB_PASSWORD}@db:5432/satim
       SERVICE_TOKEN: ${SERVICE_TOKEN:-}
       GLOBAL_EXPLAIN_PATH: /srv/forecasting/explainability/global_explanations.json
+      PARQUET_CACHE_DIR: /srv/cache
     volumes:
       - ./services/forecast-api/models:/srv/forecasting/models:ro
       - ./services/forecast-api/explainability:/srv/forecasting/explainability:ro
       - ./data/raw:/srv/data/raw:ro
+      - satim_ml_cache:/srv/cache
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8010}:8010"  # reachable only from this machine (the web server calls it)
 
 volumes:
   satim_pgdata:
+  satim_ml_cache:

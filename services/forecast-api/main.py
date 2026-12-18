@@ -12,6 +12,7 @@ must send the header X-Service-Token. Run locally:  uvicorn main:app --port 8010
 from __future__ import annotations
 
 import os
+import threading
 from contextlib import asynccontextmanager
 
 import pandas as pd
@@ -28,7 +29,17 @@ IMPACT_IN = {"low": "faible", "medium": "moyen", "high": "élevé", "faible": "f
 
 @asynccontextmanager
 async def lifespan(_app):
-    STATE["engine"] = Engine()
+    eng = Engine()
+    STATE["engine"] = eng
+
+    def _prewarm():
+        try:
+            cal, dec, _ = db.load_events()
+            eng.compute(cal, dec)
+        except Exception:  # noqa: BLE001
+            pass
+
+    threading.Thread(target=_prewarm, name="forecast-prewarm", daemon=True).start()
     yield
 
 
@@ -97,7 +108,7 @@ def whatif(body: WhatIf):
     impact = IMPACT_IN.get(body.impact.lower())
     if not chans or not impact:
         raise HTTPException(status_code=400, detail="channels must be valid and impact one of faible/moyen/élevé (or low/medium/high)")
-    if body.event_type not in fl.make_spec(STATE["engine"].raw).dec_types:
+    if body.event_type not in STATE["engine"].spec.dec_types:
         raise HTTPException(status_code=400, detail="event_type must be one of the dataset's declared-event types")
     cal, dec, _ = db.load_events()
     event = {"bank_id": body.bank_id, "channels": chans, "start_datetime": body.start_datetime, "end_datetime": body.end_datetime,

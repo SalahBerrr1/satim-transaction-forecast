@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -81,6 +82,7 @@ class Engine:
             pa = self.manifest["peak_alert"][f"+{h}h"]
             self.clf[h] = [lgb.Booster(model_file=str(MODELS_DIR / f)) for f in pa["model_files"]]
         self._cache: Forecast | None = None
+        self._compute_lock = threading.Lock()
         self._trust_cache: dict[str, dict] = {}
         self._catchup_stats: dict | None = None
         self._full_panel_cache: pd.DataFrame | None = None
@@ -115,9 +117,12 @@ class Engine:
         sig = self.events_signature(cal, dec)
         if self._cache is not None and self._cache.signature == sig:
             return self._cache
-        fc = self._forecast(self._raw_with(cal, dec), sig)
-        self._cache = fc
-        return fc
+        with self._compute_lock:
+            if self._cache is not None and self._cache.signature == sig:
+                return self._cache
+            fc = self._forecast(self._raw_with(cal, dec), sig)
+            self._cache = fc
+            return fc
 
     def whatif(self, cal: pd.DataFrame, dec: pd.DataFrame, event: dict) -> tuple[Forecast, Forecast]:
         base = self.compute(cal, dec)
@@ -126,15 +131,16 @@ class Engine:
                                "channels_concerned": ",".join(event["channels"]), "declared_impact": event["impact"],
                                "validation_status": "approuvé"}])
         dec2 = pd.concat([dec, extra], ignore_index=True)
-        return base, self._forecast(self._raw_with(cal, dec2), "whatif")
+        return base, self._forecast(self._raw_with(cal, dec2), "whatif", bank_id=event["bank_id"])
 
-    def _features(self, raw: dict, h: int) -> pd.DataFrame:
-        X = fl.build_features(self.panel, raw, self.spec, h)
-        X["days_since_launch"] = ((self.panel.ts - self.panel.launch.clip(lower=self.train_start)).dt.total_seconds() / 86400).astype(np.float32)
+    def _features(self, raw: dict, h: int, panel: pd.DataFrame | None = None) -> pd.DataFrame:
+        p = self.panel if panel is None else panel
+        X = fl.build_features(p, raw, self.spec, h)
+        X["days_since_launch"] = ((p.ts - p.launch.clip(lower=self.train_start)).dt.total_seconds() / 86400).astype(np.float32)
         return X[self.manifest["horizons"][f"+{h}h"]["feature_columns"]]
 
-    def _forecast(self, raw: dict, sig: str) -> Forecast:
-        p = self.panel
+    def _forecast(self, raw: dict, sig: str, bank_id: str | None = None) -> Forecast:
+        p = self.panel if bank_id is None else self.panel[self.panel.bank_id == bank_id].reset_index(drop=True)
         lead = ((p.ts - self.origin).dt.total_seconds() // 3600).astype(int)
         parts = []
         for h in fl.HORIZONS:
@@ -142,7 +148,7 @@ class Engine:
             rows = (lead >= lo_lead) & (lead <= hi_lead)
             if not rows.any():
                 continue
-            X = self._features(raw, h)[rows.values]
+            X = self._features(raw, h, panel=p)[rows.values]
             info = self.manifest["horizons"][f"+{h}h"]; seeds = info["lightgbm_seed_bag"]
             pred = {(q, s): np.expm1(self.models[h][(q, s)].predict(X)) for q in fl.QUANTILES for s in seeds}
             p50 = np.clip(np.mean([pred[(0.5, s)] for s in seeds], axis=0), 0, None)

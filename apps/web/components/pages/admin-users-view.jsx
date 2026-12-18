@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { cachedFetchJson } from "@/lib/client-cache"
 import {
   UserPlus,
   MoreHorizontal,
@@ -111,8 +112,7 @@ export function AdminUsersView() {
 
     async function loadProfiles() {
       try {
-        const res = await fetch("/api/users", { cache: "no-store" })
-        const data = res.ok ? await res.json() : []
+        const data = await cachedFetchJson("/api/users")
         if (!isMounted) return
         setUsers(Array.isArray(data) ? data.map(normalizeProfile).filter(Boolean) : [])
       } catch {

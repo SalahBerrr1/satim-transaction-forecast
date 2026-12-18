@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { cachedFetchJson } from "@/lib/client-cache"
 import { motion, useReducedMotion } from "motion/react"
 import {
   Bar,
@@ -106,17 +107,12 @@ export function ExplainabilityView() {
 
   React.useEffect(() => {
     const controller = new AbortController()
-    fetch("/api/explain/global", {
-      cache: "no-store",
+    cachedFetchJson("/api/explain/global", {
+      ttlMs: 300_000,
       signal: controller.signal,
+      force: retryKey > 0,
     })
-      .then(async (res) => {
-        const body = await res.json().catch(() => ({}))
-        if (!res.ok) {
-          throw new Error(
-            body?.error || `Global explanations unavailable (${res.status})`
-          )
-        }
+      .then((body) => {
         setResult({ key: retryKey, error: null, data: body })
       })
       .catch((err) => {

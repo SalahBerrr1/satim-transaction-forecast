@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { cachedFetchJson } from "@/lib/client-cache"
 import { motion, useReducedMotion } from "motion/react"
 import {
   AlertTriangle,
@@ -78,12 +79,11 @@ export function BriefView() {
 
   React.useEffect(() => {
     const controller = new AbortController()
-    fetch("/api/brief", { cache: "no-store", signal: controller.signal })
-      .then(async (res) => {
-        const body = await res.json().catch(() => ({}))
-        if (!res.ok) {
-          throw new Error(body?.error || `Brief unavailable (${res.status})`)
-        }
+    cachedFetchJson("/api/brief", {
+      signal: controller.signal,
+      force: retryKey > 0,
+    })
+      .then((body) => {
         setResult({ key: retryKey, error: null, data: body })
       })
       .catch((err) => {

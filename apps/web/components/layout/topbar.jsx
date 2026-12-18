@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { toast } from "sonner"
+import { clearClientCache } from "@/lib/client-cache"
 import {
   Menu,
   PanelLeft,
@@ -102,6 +103,7 @@ export function Topbar({ onOpenMobileMenu, onToggleCollapse, collapsed }) {
     setIsSigningOut(true)
     try {
       await fetch("/api/auth/logout", { method: "POST" })
+      clearClientCache()
       toast.success("Logged out successfully")
       router.push("/login")
       router.refresh()

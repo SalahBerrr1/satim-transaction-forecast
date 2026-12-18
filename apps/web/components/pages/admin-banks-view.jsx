@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { cachedFetchJson } from "@/lib/client-cache"
 import {
   Building2,
   Plus,
@@ -87,12 +88,10 @@ export function AdminBanksView() {
 
     async function loadBanks() {
       try {
-        const [banksRes, trustRes] = await Promise.all([
-          fetch("/api/banks", { cache: "no-store" }),
-          fetch("/api/trust", { cache: "no-store" }),
+        const [data, trustData] = await Promise.all([
+          cachedFetchJson("/api/banks").catch(() => []),
+          cachedFetchJson("/api/trust").catch(() => null),
         ])
-        const data = banksRes.ok ? await banksRes.json() : []
-        const trustData = trustRes.ok ? await trustRes.json() : null
         if (!isMounted) return
         setBanks(Array.isArray(data) ? data.map(normalizeBank).filter(Boolean) : [])
         const map = {}

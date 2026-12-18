@@ -10,7 +10,7 @@ WORKDIR /srv/forecast_api
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY main.py engine.py db.py forecast_lib.py explain_lib.py ./
-RUN useradd --create-home --uid 10001 app && chown -R app /srv/forecast_api
+RUN useradd --create-home --uid 10001 app && mkdir -p /srv/cache && chown -R app /srv/forecast_api /srv/cache
 USER app
 EXPOSE 8010
 HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=10 CMD curl -fs http://localhost:8010/health || exit 1

@@ -15,7 +15,9 @@ event direction learned per category/type, status weights, regional damping).
 from __future__ import annotations
 
 import json
+import os
 import re
+import tempfile
 import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -52,14 +54,41 @@ def slug(text: str) -> str:
 
 
 # ----------------------------------------------------------------------------- data
+def _load_transactions(data_dir: Path) -> pd.DataFrame:
+    """Load transactions_hourly_train using a fast binary cache (.pkl / .parquet) when fresher than the CSV."""
+    csv_path = data_dir / "transactions_hourly_train.csv"
+    csv_mtime = csv_path.stat().st_mtime
+    cache_env = os.environ.get("PARQUET_CACHE_DIR")
+    cache_dir = Path(cache_env) if cache_env else (Path(tempfile.gettempdir()) / "satim_cache")
+
+    for pkl_path in (data_dir / "transactions_hourly_train.pkl", cache_dir / "transactions_hourly_train.pkl"):
+        if pkl_path.exists() and pkl_path.stat().st_mtime >= csv_mtime:
+            try:
+                tx = pd.read_pickle(pkl_path)
+                if "ts" not in tx.columns:
+                    tx["ts"] = pd.to_datetime(tx["timestamp_hour"])
+                return tx
+            except Exception:  # noqa: BLE001
+                pass
+
+    tx = pd.read_csv(csv_path).drop_duplicates()
+    tx["ts"] = pd.to_datetime(tx["timestamp_hour"])
+    try:
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        cache_path = cache_dir / "transactions_hourly_train.pkl"
+        tmp_path = cache_path.with_suffix(".pkl.tmp")
+        tx.to_pickle(tmp_path)
+        tmp_path.replace(cache_path)
+    except Exception:  # noqa: BLE001
+        pass
+    return tx
+
+
 def load_raw(data_dir: str | Path) -> dict:
     d = Path(data_dir)
-    raw = {n: pd.read_csv(d / f"{n}.csv") for n in
-           ["transactions_hourly_train", "banks", "users", "calendar_events", "declared_events",
-            "event_audit_log", "peak_labels_train"]}
-    tx = raw["transactions_hourly_train"].drop_duplicates()
-    tx["ts"] = pd.to_datetime(tx["timestamp_hour"])
-    raw["transactions_hourly_train"] = tx
+    raw = {"transactions_hourly_train": _load_transactions(d)}
+    for n in ["banks", "users", "calendar_events", "declared_events", "event_audit_log", "peak_labels_train"]:
+        raw[n] = pd.read_csv(d / f"{n}.csv")
     for name, cols in {"calendar_events": ["start_datetime", "end_datetime"],
                        "declared_events": ["start_datetime", "end_datetime", "declared_at", "validated_at"],
                        "event_audit_log": ["action_timestamp"],

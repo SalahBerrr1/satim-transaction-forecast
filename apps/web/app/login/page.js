@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useAnimate } from "motion/react"
 import { ArrowRight, CircleAlert, Eye, EyeOff, Loader2, ShieldCheck, Building2, User } from "lucide-react"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
+import { clearClientCache } from "@/lib/client-cache"
 import { Eyebrow, Handwriting, RisingWords } from "@/components/brand/motion-text"
 import { LoginArt } from "@/components/brand/login-art"
 
@@ -86,6 +87,7 @@ export default function LoginPage() {
         shake()
         return
       }
+      clearClientCache()
       toast.success("Signed in")
       router.push("/")
       router.refresh()

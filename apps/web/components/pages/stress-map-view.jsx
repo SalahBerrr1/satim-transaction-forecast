@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
+import { cachedFetchJson } from "@/lib/client-cache"
 import { motion, useReducedMotion } from "motion/react"
 import {
   AlertTriangle,
@@ -91,12 +92,11 @@ export function StressMapView() {
 
   React.useEffect(() => {
     const controller = new AbortController()
-    fetch("/api/stress", { cache: "no-store", signal: controller.signal })
-      .then(async (res) => {
-        const body = await res.json().catch(() => ({}))
-        if (!res.ok) {
-          throw new Error(body?.error || `Stress map unavailable (${res.status})`)
-        }
+    cachedFetchJson("/api/stress", {
+      signal: controller.signal,
+      force: retryKey > 0,
+    })
+      .then((body) => {
         setResult({ key: retryKey, error: null, data: body })
       })
       .catch((err) => {

@@ -25,6 +25,7 @@ import {
   normalizeAlertsList,
   normalizeEventsList,
 } from "@/lib/api-mappers"
+import { cachedFetchJson, invalidateAlertCache } from "@/lib/client-cache"
 import { getRiskLevel } from "@/lib/risk-classification"
 import { HistoricalForecastChart } from "@/components/charts/historical-forecast-chart"
 import { EventImpactDonutChart } from "@/components/charts/event-impact-donut-chart"
@@ -134,9 +135,8 @@ export function DashboardView() {
 
   const refreshAlertsFromDb = React.useCallback(async () => {
     try {
-      const res = await fetch("/api/alerts", { cache: "no-store" })
-      if (!res.ok) return
-      const payload = await res.json()
+      invalidateAlertCache()
+      const payload = await cachedFetchJson("/api/alerts", { force: true })
       const normalized = normalizeAlertsList(payload)
       setAlerts(normalized)
       setStoreAlerts(normalized)
@@ -475,12 +475,7 @@ export function DashboardView() {
       setIsForecastLoading(true)
       setForecastError(null)
       try {
-        const res = await fetch("/api/forecast", { cache: "no-store" })
-        if (!res.ok) {
-          const body = await res.json().catch(() => ({}))
-          throw new Error(body?.error || `Forecast unavailable (${res.status})`)
-        }
-        const payload = await res.json()
+        const payload = await cachedFetchJson("/api/forecast")
         if (!isMounted) return
         setForecastMeta({
           bankId: payload?.bank_id ?? null,
@@ -508,11 +503,7 @@ export function DashboardView() {
       setIsAlertsLoading(true)
       setAlertsError(null)
       try {
-        const res = await fetch("/api/alerts", { cache: "no-store" })
-        if (!res.ok) {
-          throw new Error(`Failed to fetch alerts (${res.status})`)
-        }
-        const payload = await res.json()
+        const payload = await cachedFetchJson("/api/alerts")
         if (!isMounted) return
         const normalized = normalizeAlertsList(payload)
         setAlerts(normalized)
@@ -536,9 +527,7 @@ export function DashboardView() {
 
     async function fetchEvents() {
       try {
-        const res = await fetch("/api/events")
-        if (!res.ok) return
-        const payload = await res.json()
+        const payload = await cachedFetchJson("/api/events")
         if (!isMounted) return
         setEvents(normalizeEventsList(payload))
       } catch {

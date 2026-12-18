@@ -10,6 +10,7 @@ import {
 import { useRole } from "@/components/providers/role-provider"
 import { useFintechStore } from "@/store/use-fintech-store"
 import { normalizeForecastData } from "@/lib/api-mappers"
+import { cachedFetchJson } from "@/lib/client-cache"
 import { CapacityWatchCard } from "@/components/dashboard/capacity-watch-card"
 import { HistoricalForecastChart } from "@/components/charts/historical-forecast-chart"
 import { WhatIfChatBox } from "@/components/simulator/whatif-chat-box"
@@ -40,11 +41,7 @@ export function SimulatorView() {
 
     async function fetchForecast() {
       try {
-        const res = await fetch("/api/forecast")
-        if (!res.ok) {
-          throw new Error(`Failed to fetch forecast (${res.status})`)
-        }
-        const payload = await res.json()
+        const payload = await cachedFetchJson("/api/forecast")
         if (!isMounted) return
         setForecastData(normalizeForecastData(payload))
         setError(null)

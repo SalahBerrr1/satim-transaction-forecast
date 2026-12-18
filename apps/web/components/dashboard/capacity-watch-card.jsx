@@ -5,6 +5,7 @@ import { BellPlus, BellRing, CheckCircle2, Gauge, Info, Loader2, Send, ShieldChe
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import { useRole } from "@/components/providers/role-provider"
+import { cachedFetchJson, invalidateAlertCache, invalidateCache } from "@/lib/client-cache"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -96,15 +97,10 @@ export function CapacityCountdownCard({ onAlertCreated }) {
 
   React.useEffect(() => {
     const controller = new AbortController()
-    fetch("/api/capacity-countdown", {
-      cache: "no-store",
+    cachedFetchJson("/api/capacity-countdown", {
       signal: controller.signal,
     })
-      .then(async (res) => {
-        const body = await res.json().catch(() => ({}))
-        if (!res.ok) {
-          throw new Error(body?.error || `Capacity countdown unavailable (${res.status})`)
-        }
+      .then((body) => {
         const tsNow = Date.now()
         setFetchedAtMs(tsNow)
         setNowMs(tsNow)
@@ -152,6 +148,7 @@ export function CapacityCountdownCard({ onAlertCreated }) {
       }
 
       setCreatedIds((prev) => new Set(prev).add(bank.bank_id))
+      invalidateAlertCache()
       if (body.created) {
         toast.success(`Capacity alert created for ${bank.bank_id}`)
       } else {
@@ -179,6 +176,7 @@ export function CapacityCountdownCard({ onAlertCreated }) {
       toast.success("On-call notification sent", {
         description: `Sent capacity summary for ${body.banks_count ?? 0} bank(s).`,
       })
+      invalidateCache(["/api/capacity-countdown"])
       setData((prev) =>
         prev ? { ...prev, last_notified: { sent_at: body.sent_at, banks_count: body.banks_count } } : prev
       )

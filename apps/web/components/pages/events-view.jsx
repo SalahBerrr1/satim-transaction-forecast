@@ -22,6 +22,7 @@ import { toast } from "sonner"
 import { useRole } from "@/components/providers/role-provider"
 import { useFintechStore } from "@/store/use-fintech-store"
 import { normalizeEventsList } from "@/lib/api-mappers"
+import { cachedFetchJson, invalidateEventDependentCache } from "@/lib/client-cache"
 import {
   DeclareEventDialog,
   EVENT_CATEGORIES,
@@ -194,14 +195,10 @@ export function EventsView({ initialView = "calendar" }) {
 
     async function loadEvents() {
       try {
-        const res = await fetch("/api/events", { signal: controller.signal })
-        if (!res.ok) {
-          const body = await res.json().catch(() => ({}))
-          throw new Error(
-            body?.error || `Failed to fetch events (${res.status})`
-          )
-        }
-        const payload = await res.json()
+        const payload = await cachedFetchJson("/api/events", {
+          signal: controller.signal,
+          force: reloadKey > 0 || eventsRefreshKey > 0,
+        })
         setEvents(normalizeEventsList(payload))
         setError(null)
       } catch (err) {
@@ -246,6 +243,7 @@ export function EventsView({ initialView = "calendar" }) {
       const body = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(body?.error || `Decision failed (${res.status})`)
       if (decision === "reject") removeSessionEvent(event.id)
+      invalidateEventDependentCache()
       toast.success(`${nextStatus} "${event.title}"`, { description: `Recorded by ${roleConfig.label} in the audit trail` })
       setReloadKey((prev) => prev + 1)
     } catch (err) {

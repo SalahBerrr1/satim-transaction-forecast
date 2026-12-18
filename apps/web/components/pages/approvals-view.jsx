@@ -4,6 +4,7 @@ import * as React from "react"
 import { CheckCircle2, XCircle, Building2, CalendarDays, Clock, Radio, EyeOff } from "lucide-react"
 import { toast } from "sonner"
 import { useRole } from "@/components/providers/role-provider"
+import { cachedFetchJson, invalidateEventDependentCache } from "@/lib/client-cache"
 import { EventAuditTrail } from "@/components/events/event-audit-trail"
 import { MaintenanceAdvisorPanel } from "@/components/events/maintenance-advisor-panel"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
@@ -31,10 +32,8 @@ export function ApprovalsView() {
 
   React.useEffect(() => {
     let alive = true
-    fetch("/api/events", { cache: "no-store" })
-      .then(async (res) => {
-        const body = await res.json().catch(() => [])
-        if (!res.ok) throw new Error(body?.error || `Unable to load events (${res.status})`)
+    cachedFetchJson("/api/events", { force: reload > 0 })
+      .then((body) => {
         if (!alive) return
         setEvents((Array.isArray(body) ? body : []).filter((e) => e.kind === "declared"))
         setError(null)
@@ -64,6 +63,7 @@ export function ApprovalsView() {
       })
       const body = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(body?.error || `Decision failed (${res.status})`)
+      invalidateEventDependentCache()
       toast.success(`${decision === "approve" ? "Approved" : "Rejected"} "${e.title}"`, { description: "Recorded in the audit trail" })
       setReload((r) => r + 1)
     } catch (err) {

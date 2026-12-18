@@ -8,6 +8,7 @@ import { Loader2, CalendarIcon } from "lucide-react"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import { normalizeEvent } from "@/lib/api-mappers"
+import { invalidateEventDependentCache } from "@/lib/client-cache"
 import { useFintechStore } from "@/store/use-fintech-store"
 import { useRole } from "@/components/providers/role-provider"
 import { MaintenanceAdvisorPanel, parseSlotToAlgiersInputs } from "@/components/events/maintenance-advisor-panel"
@@ -320,6 +321,7 @@ export function DeclareEventDialog({
             : `"${values.title.trim()}" waits for the central admin. It changes no forecast until approved.`,
       })
 
+      invalidateEventDependentCache()
       triggerEventsRefresh()
       onEventCreated?.(createdEvent, values)
     } catch (err) {
