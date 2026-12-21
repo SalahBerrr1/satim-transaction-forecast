@@ -68,13 +68,14 @@
 }
 
 :root {
+
   --background: hsl(42 30% 96.6%);
   --foreground: hsl(245 18% 10%);
   --card: hsl(0 0% 100%);
   --card-foreground: hsl(245 18% 10%);
   --popover: hsl(0 0% 100%);
   --popover-foreground: hsl(245 18% 10%);
-  --primary: hsl(263 70% 50%);
+  --primary: hsl(0, 82%, 50%);
   --primary-foreground: hsl(0 0% 100%);
   --secondary: hsl(40 22% 93%);
   --secondary-foreground: hsl(250 26% 14%);
@@ -90,13 +91,13 @@
   --border: hsl(38 18% 87.5%);
   --input: hsl(38 14% 82%);
   --ring: hsl(263 70% 56%);
-  --chart-1: hsl(263 70% 55%);
-  --chart-2: hsl(189 76% 40%);
-  --chart-3: hsl(326 68% 55%);
-  --chart-4: hsl(36 90% 50%);
-  --chart-5: hsl(250 14% 62%);
+  --chart-1: hsl(0, 85%, 25%);
+  --chart-2: hsl(0, 3%, 23%);
+  --chart-3: hsl(38, 100%, 50%);
+  --chart-4: hsl(183, 54%, 59%);
+  --chart-5: hsl(65, 89%, 54%);
   --chart-grid: hsl(38 18% 89%);
-  --glow: hsl(263 90% 64%);
+  --glow: hsl(0, 100%, 50%);
   --radius: 0.625rem;
   --sidebar: hsl(40 26% 94.6%);
   --sidebar-foreground: hsl(245 18% 10%);
@@ -116,15 +117,15 @@
   --card-foreground: hsl(250 22% 94%);
   --popover: hsl(252 22% 11%);
   --popover-foreground: hsl(250 22% 94%);
-  --primary: hsl(262 84% 70%);
-  --primary-foreground: hsl(252 32% 8%);
+  --primary: hsl(0, 98%, 36%);
+  --primary-foreground: hsl(0, 0%, 100%);
   --secondary: hsl(252 18% 14%);
   --secondary-foreground: hsl(250 22% 94%);
   --muted: hsl(252 18% 13%);
   --muted-foreground: hsl(250 11% 65%);
   --accent: hsl(258 32% 16%);
   --accent-foreground: hsl(250 22% 96%);
-  --destructive: hsl(350 82% 65%);
+  --destructive: hsl(350 72% 49%);
   --success: hsl(152 52% 55%);
   --warning: hsl(38 92% 62%);
   --serious: hsl(20 92% 62%);
@@ -132,13 +133,13 @@
   --border: hsl(252 16% 17%);
   --input: hsl(252 16% 21%);
   --ring: hsl(262 84% 70%);
-  --chart-1: hsl(262 84% 70%);
-  --chart-2: hsl(186 72% 56%);
-  --chart-3: hsl(326 78% 70%);
-  --chart-4: hsl(38 92% 62%);
-  --chart-5: hsl(250 12% 64%);
+  --chart-1: hsl(0, 30%, 86%);
+  --chart-2: hsl(0, 80%, 48%);
+  --chart-3: hsl(38, 100%, 50%);
+  --chart-4: hsl(183, 54%, 59%);
+  --chart-5: hsl(65, 89%, 54%);
   --chart-grid: hsl(252 16% 16%);
-  --glow: hsl(262 90% 70%);
+  --glow: hsl(0, 82%, 50%);
   --sidebar: hsl(252 26% 8%);
   --sidebar-foreground: hsl(250 22% 94%);
   --sidebar-primary: hsl(262 84% 70%);
@@ -156,26 +157,35 @@
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;
   }
+
   html {
     @apply font-sans;
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
   }
+
   body {
     @apply bg-background text-foreground;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  h1, h2, h3, h4 {
+
+  h1,
+  h2,
+  h3,
+  h4 {
     letter-spacing: -0.011em;
   }
+
   ::selection {
     background: color-mix(in oklab, var(--primary) 18%, transparent);
   }
+
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus-visible,
   select:focus-visible,
   textarea:focus-visible {
@@ -183,16 +193,22 @@
     border-color: var(--ring);
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 15%, transparent);
   }
-  input[type="checkbox"], input[type="radio"] {
+
+  input[type="checkbox"],
+  input[type="radio"] {
     accent-color: var(--primary);
   }
-  input::placeholder, textarea::placeholder {
+
+  input::placeholder,
+  textarea::placeholder {
     color: color-mix(in oklab, var(--muted-foreground) 80%, transparent);
   }
 }
 
 @layer utilities {
-  .tabular-nums { font-variant-numeric: tabular-nums; }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
 
   /* Skeleton shimmer: a soft highlight sweeping over muted blocks. */
   .ui-shimmer {
@@ -212,6 +228,7 @@
   .ui-lift {
     transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease;
   }
+
   .ui-lift:hover {
     transform: translateY(-2px);
     border-color: color-mix(in oklab, var(--primary) 28%, transparent);
@@ -220,7 +237,8 @@
 
   /* The single featured surface of a screen. */
   .ui-featured {
-    background: linear-gradient(135deg, hsl(263 70% 46%), hsl(272 72% 38%) 55%, hsl(286 64% 34%));
+
+    background: linear-gradient(135deg, hsl(0, 67%, 45%), hsl(0, 85%, 25%) 55%, hsl(0, 100%, 50%));
     color: white;
     box-shadow: 0 18px 40px -20px color-mix(in oklab, var(--glow) 90%, transparent);
   }
@@ -237,21 +255,47 @@
   opacity: 0;
   transition: opacity 500ms ease;
 }
-.ui-cursor-layer[data-on] { opacity: 1; }
-.ui-cursor-glow { position: absolute; top: 0; left: 0; border-radius: 50%; will-change: transform; }
+
+.ui-cursor-layer[data-on] {
+  opacity: 1;
+}
+
+.ui-cursor-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  will-change: transform;
+}
+
 .ui-cursor-core {
-  width: 430px; height: 430px; margin: -215px 0 0 -215px;
+  width: 430px;
+  height: 430px;
+  margin: -215px 0 0 -215px;
   background: radial-gradient(circle, color-mix(in oklab, var(--glow) 16%, transparent) 0%, color-mix(in oklab, var(--glow) 8%, transparent) 38%, transparent 70%);
 }
+
 .ui-cursor-trail {
-  width: 350px; height: 350px; margin: -175px 0 0 -175px;
+  width: 350px;
+  height: 350px;
+  margin: -175px 0 0 -175px;
   background:
     radial-gradient(circle at 42% 44%, color-mix(in oklab, var(--chart-3) 11%, transparent) 0%, color-mix(in oklab, var(--chart-3) 5%, transparent) 40%, transparent 70%),
     radial-gradient(circle at 62% 58%, rgb(214 177 125 / 0.12), rgb(214 177 125 / 0) 62%);
 }
+
 @media (max-width: 640px) {
-  .ui-cursor-core { width: 310px; height: 310px; margin: -155px 0 0 -155px; }
-  .ui-cursor-trail { width: 260px; height: 260px; margin: -130px 0 0 -130px; }
+  .ui-cursor-core {
+    width: 310px;
+    height: 310px;
+    margin: -155px 0 0 -155px;
+  }
+
+  .ui-cursor-trail {
+    width: 260px;
+    height: 260px;
+    margin: -130px 0 0 -130px;
+  }
 }
 
 /* Spotlight on the card under the pointer: inner light + violet hairline. */
@@ -262,32 +306,76 @@
 }
 
 @media (hover: none) {
-  .ui-cursor-layer { display: none; }
+  .ui-cursor-layer {
+    display: none;
+  }
 }
 
 /* Siblings entering together cascade instead of popping at once (55 ms). */
-.animate-fade-up:nth-child(2) { animation-delay: 55ms; }
-.animate-fade-up:nth-child(3) { animation-delay: 110ms; }
-.animate-fade-up:nth-child(4) { animation-delay: 165ms; }
-.animate-fade-up:nth-child(5) { animation-delay: 220ms; }
-.animate-fade-up:nth-child(6) { animation-delay: 275ms; }
-.animate-fade-up:nth-child(7) { animation-delay: 330ms; }
-.animate-fade-up:nth-child(8) { animation-delay: 385ms; }
-.animate-fade-up:nth-child(9) { animation-delay: 440ms; }
-.animate-fade-up:nth-child(10) { animation-delay: 495ms; }
+.animate-fade-up:nth-child(2) {
+  animation-delay: 55ms;
+}
+
+.animate-fade-up:nth-child(3) {
+  animation-delay: 110ms;
+}
+
+.animate-fade-up:nth-child(4) {
+  animation-delay: 165ms;
+}
+
+.animate-fade-up:nth-child(5) {
+  animation-delay: 220ms;
+}
+
+.animate-fade-up:nth-child(6) {
+  animation-delay: 275ms;
+}
+
+.animate-fade-up:nth-child(7) {
+  animation-delay: 330ms;
+}
+
+.animate-fade-up:nth-child(8) {
+  animation-delay: 385ms;
+}
+
+.animate-fade-up:nth-child(9) {
+  animation-delay: 440ms;
+}
+
+.animate-fade-up:nth-child(10) {
+  animation-delay: 495ms;
+}
 
 @keyframes ui-shimmer {
-  from { background-position: 120% 0; }
-  to { background-position: -120% 0; }
+  from {
+    background-position: 120% 0;
+  }
+
+  to {
+    background-position: -120% 0;
+  }
 }
+
 @keyframes ui-fade-up {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* People who ask their system for less motion get a still interface. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
